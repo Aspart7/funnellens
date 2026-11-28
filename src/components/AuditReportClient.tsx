@@ -1,66 +1,104 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AlertCircle,
   ArrowLeft,
   Check,
   Copy,
   Crosshair,
   ExternalLink,
-  Layers,
   Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { PinCanvas } from "@/components/PinCanvas";
 import { HeroRewriteCard } from "@/components/HeroRewriteCard";
 import { DICTIONARIES, type Locale } from "@/lib/i18n/dictionaries";
+import { localizeAuditForLocale } from "@/lib/auditor/localized-samples";
 import { RUBRIC_RULES, type AuditSeverity } from "@/lib/auditor/rubric";
 import type { SampleAudit } from "@/lib/auditor/sample-audits";
 
 interface AuditReportClientProps {
   initialLocale: Locale;
   audit: SampleAudit;
+  initialIssueId?: string | null;
+  unknownRequestedIssueId?: string | null;
 }
 
 export function AuditReportClient({
   initialLocale,
   audit,
+  initialIssueId = null,
+  unknownRequestedIssueId = null,
 }: AuditReportClientProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [activeTab, setActiveTab] = useState<"pins" | "rewrite">("pins");
   const [severityFilter, setSeverityFilter] = useState<"all" | AuditSeverity>("all");
   const [activeIssueId, setActiveIssueId] = useState<string | null>(
-    audit.issues[0]?.id ?? null
+    initialIssueId ?? audit.issues[0]?.id ?? null
   );
+  const [dismissedUnknownNotice, setDismissedUnknownNotice] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const t = DICTIONARIES[locale];
+  const localizedAudit = useMemo(
+    () => localizeAuditForLocale(audit, locale),
+    [audit, locale]
+  );
 
-  const handleLocaleChange = useCallback((next: Locale) => {
-    setLocale(next);
-    if (typeof window !== "undefined") {
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set("lang", next);
-      window.history.replaceState({}, "", nextUrl.toString());
+  const syncUrlParams = useCallback((nextLocale: Locale, nextIssueId: string | null) => {
+    if (typeof window === "undefined") return;
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("lang", nextLocale);
+    if (nextIssueId) {
+      nextUrl.searchParams.set("issue", nextIssueId);
+    } else {
+      nextUrl.searchParams.delete("issue");
     }
+    window.history.replaceState({}, "", nextUrl.toString());
   }, []);
 
+  const handleLocaleChange = useCallback(
+    (next: Locale) => {
+      setLocale(next);
+      syncUrlParams(next, activeIssueId);
+    },
+    [activeIssueId, syncUrlParams]
+  );
+
+  const handleSelectIssue = useCallback(
+    (issueId: string) => {
+      setActiveIssueId(issueId);
+      setDismissedUnknownNotice(true);
+      syncUrlParams(locale, issueId);
+    },
+    [locale, syncUrlParams]
+  );
+
+  useEffect(() => {
+    if (!initialIssueId || typeof window === "undefined") return;
+    const el = document.getElementById(`issue-card-${initialIssueId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [initialIssueId]);
+
   const filteredIssues = useMemo(() => {
-    if (severityFilter === "all") return audit.issues;
-    return audit.issues.filter((i) => i.severity === severityFilter);
-  }, [audit.issues, severityFilter]);
+    if (severityFilter === "all") return localizedAudit.issues;
+    return localizedAudit.issues.filter((i) => i.severity === severityFilter);
+  }, [localizedAudit.issues, severityFilter]);
 
   const handleCopyFix = useCallback((issueId: string, fixText: string) => {
-    void navigator.clipboard.writeText(fixText);
+    void navigator.clipboard?.writeText(fixText);
     setCopiedId(issueId);
     window.setTimeout(() => setCopiedId(null), 1800);
   }, []);
 
   const scoreTone =
-    audit.score >= 80
+    localizedAudit.score >= 80
       ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-      : audit.score >= 60
+      : localizedAudit.score >= 60
         ? "text-amber-700 bg-amber-50 border-amber-200"
         : "text-rose-700 bg-rose-50 border-rose-200";
 
@@ -69,6 +107,30 @@ export function AuditReportClient({
       <Navbar locale={locale} onSelectLocale={handleLocaleChange} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-5 py-8">
+        {unknownRequestedIssueId && !dismissedUnknownNotice && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" />
+              <span>
+                {t.auditView.unknownIssueFallback.replace(
+                  "{id}",
+                  unknownRequestedIssueId
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDismissedUnknownNotice(true)}
+              className="rounded px-2 py-0.5 font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              OK
+            </button>
+          </div>
+        )}
+
         {/* Top bar & summary */}
         <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm md:flex-row md:items-center">
           <div className="space-y-2">
@@ -82,15 +144,15 @@ export function AuditReportClient({
 
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl">
-                {audit.tagline}
+                {localizedAudit.tagline}
               </h1>
               <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs font-medium text-zinc-600">
-                {audit.viewport.width} × {audit.viewport.height}
+                {localizedAudit.viewport.width} × {localizedAudit.viewport.height}
               </span>
             </div>
 
             <p className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-500">
-              <span>{audit.auditedUrl}</span>
+              <span>{localizedAudit.auditedUrl}</span>
               <ExternalLink className="h-3 w-3" />
             </p>
           </div>
@@ -99,7 +161,7 @@ export function AuditReportClient({
             <div
               className={`flex items-baseline gap-1 rounded-2xl border px-5 py-3 ${scoreTone}`}
             >
-              <span className="text-3xl font-extrabold">{audit.score}</span>
+              <span className="text-3xl font-extrabold">{localizedAudit.score}</span>
               <span className="text-sm font-semibold opacity-80">
                 {t.auditView.scoreOutOf}
               </span>
@@ -113,7 +175,7 @@ export function AuditReportClient({
             {t.auditView.categoriesTitle}
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            {audit.categoryScores.map((cat) => {
+            {localizedAudit.categoryScores.map((cat) => {
               const pct = Math.round((cat.earned / cat.max) * 100);
               return (
                 <div
@@ -207,12 +269,12 @@ export function AuditReportClient({
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <PinCanvas
-                captureUrl={audit.captureUrl}
-                brandName={audit.brandName}
-                anchors={audit.anchors}
+                captureUrl={localizedAudit.captureUrl}
+                brandName={localizedAudit.brandName}
+                anchors={localizedAudit.anchors}
                 issues={filteredIssues}
                 activeIssueId={activeIssueId}
-                onSelectIssue={(id) => setActiveIssueId(id)}
+                onSelectIssue={handleSelectIssue}
               />
             </div>
 
@@ -234,7 +296,10 @@ export function AuditReportClient({
                 return (
                   <div
                     key={issue.id}
-                    onClick={() => setActiveIssueId(issue.id)}
+                    id={`issue-card-${issue.id}`}
+                    data-issue-id={issue.id}
+                    data-active={isActive ? "true" : "false"}
+                    onClick={() => handleSelectIssue(issue.id)}
                     className={`cursor-pointer rounded-2xl border p-4 transition ${
                       isActive
                         ? "border-indigo-400 bg-white shadow-md ring-2 ring-indigo-100"
@@ -252,7 +317,9 @@ export function AuditReportClient({
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${sevBadge}`}>
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${sevBadge}`}
+                        >
                           {t.severities[issue.severity]}
                         </span>
                         <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-800">
@@ -315,17 +382,8 @@ export function AuditReportClient({
             </div>
           </div>
         ) : (
-          <HeroRewriteCard rewrite={audit.heroRewrite} t={t} />
+          <HeroRewriteCard rewrite={localizedAudit.heroRewrite} t={t} />
         )}
-
-        {/* Next milestones callout */}
-        <div className="flex items-start gap-3 rounded-2xl border border-zinc-200 bg-white p-5 text-xs text-zinc-600">
-          <Layers className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
-          <div>
-            <p className="font-bold text-zinc-900">{t.auditView.proBannerTitle}</p>
-            <p className="mt-0.5 leading-relaxed">{t.auditView.proBannerBody}</p>
-          </div>
-        </div>
       </main>
 
       <footer className="border-t border-zinc-200 bg-white py-6 text-center text-xs text-zinc-500">

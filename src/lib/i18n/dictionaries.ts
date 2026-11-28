@@ -12,11 +12,13 @@ export interface Dictionary {
   brand: {
     name: string;
     tagline: string;
-    proBadge: string;
   };
   hero: {
     h1: string;
     subheadline: string;
+    exploreSamplesCta: string;
+    openLedgerLaneCta: string;
+    modeNoticeBeforeInput: string;
     urlPlaceholder: string;
     primaryCta: string;
     viewportTag: string;
@@ -58,8 +60,7 @@ export interface Dictionary {
     whyConvertsTitle: string;
     missingFactFallback: string;
     noOriginalText: string;
-    proBannerTitle: string;
-    proBannerBody: string;
+    unknownIssueFallback: string;
   };
   categories: Record<
     "value" | "action" | "hierarchy" | "proof" | "friction" | "legibility",
@@ -74,17 +75,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     brand: {
       name: "FunnelLens",
       tagline: "1280×800 First-Screen CRO Auditor",
-      proBadge: "Stripe Test Mode · Ready",
     },
     hero: {
       h1: "See where your landing page makes visitors guess.",
       subheadline:
-        "Paste your URL. Get a first-screen audit with fixes pinned to the exact spots where your offer, proof, or next step could be clearer.",
+        "Inspect a first-screen audit with fixes pinned to the exact spots where your offer, proof, or next step could be clearer.",
+      exploreSamplesCta: "Explore a sample audit",
+      openLedgerLaneCta: "Open LedgerLane (68/100)",
+      modeNoticeBeforeInput:
+        "Public hosted preview: all 3 interactive 1280×800 sample audits work below with zero signup. Live URL capture runs locally with Playwright + Gemini Vision (cloud worker queued until Trigger.dev card verification).",
       urlPlaceholder: "https://your-landing-page.com",
       primaryCta: "Audit my landing page",
       viewportTag: "1280 × 800 above-the-fold capture · 12 deterministic rules",
       pendingPipelineNotice:
-        "URL passed SSRF & format validation. Live browser capture via Trigger.dev + Gemini Vision activates once environment keys are connected — explore the 3 full interactive audits below right now.",
+        "URL passed SSRF & format validation. Live arbitrary-URL capture runs locally with Playwright + Gemini Vision; on this hosted preview, open any of the 3 full interactive demos below.",
       invalidUrlError: "Enter a valid public http(s) URL (local/private IPs are blocked).",
     },
     benefits: [
@@ -104,7 +108,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     samples: {
       heading: "Explore a sample audit",
       subheading:
-        "Inspect pinned DOM issues, point penalties, and grounded Before/After hero rewrites.",
+        "Inspect pinned DOM issues, point penalties, and grounded Before/After hero rewrites — no signup required.",
       openAuditCta: "Open interactive audit",
       scoreLabel: "First-Screen Score",
       topIssueLabel: "Top penalty",
@@ -133,9 +137,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       whyConvertsTitle: "Why this rewrite is clearer",
       missingFactFallback: "Requires verified metric/context from the product team before inventing copy.",
       noOriginalText: "Not visible on first screen",
-      proBannerTitle: "Next milestones (PR #4–#6)",
-      proBannerBody:
-        "Firebase Auth & Firestore saved audits, Trigger.dev Playwright live URL worker + Gemini Vision, and Stripe Test Mode Pro Mobile (390×844) audit.",
+      unknownIssueFallback:
+        'Finding "{id}" was not found in this audit — showing the highest-impact issue instead.',
     },
     categories: {
       value: "Value",
@@ -156,17 +159,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     brand: {
       name: "FunnelLens",
       tagline: "CRO-аудит первого экрана 1280×800",
-      proBadge: "Stripe Test Mode · Готово",
     },
     hero: {
       h1: "Узнайте, где лендинг заставляет посетителей гадать.",
       subheadline:
-        "Вставьте URL — получите аудит первого экрана с пинами прямо поверх мест, где оффер, доказательства или следующий шаг недостаточно ясны.",
+        "Интерактивный аудит первого экрана с пинами прямо поверх мест, где оффер, доказательства или следующий шаг недостаточно ясны.",
+      exploreSamplesCta: "Изучить готовый разбор",
+      openLedgerLaneCta: "Открыть LedgerLane (68/100)",
+      modeNoticeBeforeInput:
+        "Режим публичной версии: 3 полных разбора 1280×800 открываются ниже без регистрации. Живой захват произвольного URL работает локально через Playwright + Gemini Vision (в облаке требуется верификация карты Trigger.dev).",
       urlPlaceholder: "https://your-landing-page.com",
       primaryCta: "Проверить мой лендинг",
       viewportTag: "Захват 1280 × 800 до прокрутки · 12 строгих правил",
       pendingPipelineNotice:
-        "URL прошёл проверку безопасности (SSRF) и формата. Живой захват браузером через Trigger.dev + Gemini Vision включится после подключения ключей — а прямо сейчас откройте любой из 3 полных разборов ниже.",
+        "URL прошёл проверку безопасности (SSRF) и формата. На публичном хостинге без облачного воркера открываются 3 интерактивных примера ниже; живой захват любого сайта работает в локальном запуске.",
       invalidUrlError: "Введите корректный публичный http(s) URL (локальные и частные IP запрещены).",
     },
     benefits: [
@@ -185,7 +191,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     ],
     samples: {
       heading: "Изучите готовые разборы",
-      subheading: "Кликайте по пинам на скриншоте, смотрите штрафы и переписанный первый экран.",
+      subheading: "Кликайте по пинам на скриншоте, смотрите штрафы и переписанный первый экран без регистрации.",
       openAuditCta: "Открыть интерактивный аудит",
       scoreLabel: "Оценка первого экрана",
       topIssueLabel: "Главный штраф",
@@ -214,9 +220,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       whyConvertsTitle: "Почему этот вариант яснее",
       missingFactFallback: "Нужен подтверждённый факт или метрика от команды — сервис не выдумывает цифры.",
       noOriginalText: "Отсутствует на первом экране",
-      proBannerTitle: "Следующие этапы (PR #4–#6)",
-      proBannerBody:
-        "Firebase Auth и сохранение в Firestore, фоновый захват URL в Trigger.dev + Gemini Vision и мобильный аудит 390×844 через Stripe Test Mode.",
+      unknownIssueFallback:
+        'Замечание «{id}» не найдено в этом отчёте — показана самая важная проблема.',
     },
     categories: {
       value: "Ценность",
@@ -237,17 +242,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     brand: {
       name: "FunnelLens",
       tagline: "1280×800 бірінші экран CRO аудиті",
-      proBadge: "Stripe Test Mode · Дайын",
     },
     hero: {
       h1: "Лендинг келушіні қай жерде ойландырып қоятынын көріңіз.",
       subheadline:
-        "URL енгізіңіз — ұсыныс, дәлел немесе келесі қадам түсініксіз тұстарға пин қойылған бірінші экран аудитін алыңыз.",
+        "Ұсыныс, дәлел немесе келесі қадам түсініксіз тұстарға пин қойылған бірінші экран аудиті.",
+      exploreSamplesCta: "Дайын аудитті көру",
+      openLedgerLaneCta: "LedgerLane ашу (68/100)",
+      modeNoticeBeforeInput:
+        "Жария нұсқа режимі: төмендегі 3 интерактивті үлгі тіркелусіз ашылады. Кез келген URL тікелей түсірілімі Playwright + Gemini арқылы жергілікті іске қосуда жұмыс істейді.",
       urlPlaceholder: "https://your-landing-page.com",
       primaryCta: "Лендингті тексеру",
       viewportTag: "1280 × 800 бірінші экран · 12 нақты ереже",
       pendingPipelineNotice:
-        "URL қауіпсіздік (SSRF) және формат тексерісінен өтті. Trigger.dev + Gemini Vision тікелей түсірілімі кілттер қосылған соң іске қосылады — қазір төмендегі 3 интерактивті мысалды ашып көріңіз.",
+        "URL қауіпсіздік (SSRF) тексерісінен өтті. Жария нұсқада төмендегі 3 толық үлгіні тікелей ашуға болады.",
       invalidUrlError: "Жарамды жария http(s) URL енгізіңіз (жергілікті/жеке IP тыйым салынған).",
     },
     benefits: [
@@ -266,7 +274,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     ],
     samples: {
       heading: "Дайын аудит үлгілері",
-      subheading: "Скриншоттағы пиндерді басып, айыппұлдар мен «Дейін / Кейін» нұсқасын қараңыз.",
+      subheading: "Скриншоттағы пиндерді басып, айыппұлдар мен «Дейін / Кейін» нұсқасын тіркелусіз қараңыз.",
       openAuditCta: "Интерактивті аудитті ашу",
       scoreLabel: "Бірінші экран бағасы",
       topIssueLabel: "Басты ескерту",
@@ -295,9 +303,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       whyConvertsTitle: "Бұл нұсқа неге түсініктірек",
       missingFactFallback: "Нақты өлшем немесе факт қажет — сервис ойдан дерек қоспайды.",
       noOriginalText: "Бірінші экранда жоқ",
-      proBannerTitle: "Келесі кезеңдер (PR #4–#6)",
-      proBannerBody:
-        "Firebase Auth пен Firestore сақтау, Trigger.dev Playwright + Gemini Vision және Stripe Test Mode арқылы мобильді аудит (390×844).",
+      unknownIssueFallback:
+        '«{id}» ескертуі бұл есепте табылмады — негізгі мәселе көрсетілді.',
     },
     categories: {
       value: "Құндылық",
@@ -318,17 +325,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     brand: {
       name: "FunnelLens",
       tagline: "1280×800 首屏转化率诊断工具",
-      proBadge: "Stripe 测试模式 · 就绪",
     },
     hero: {
       h1: "一眼看出你的落地页在哪里让访客犯迷糊。",
       subheadline:
-        "粘贴网址，即可获取首屏诊断报告：精准图钉直指价值主张、可信度或下一步行动不够清晰的区域。",
+        "获取首屏诊断报告：精准图钉直指价值主张、可信度或下一步行动不够清晰的区域。",
+      exploreSamplesCta: "体验示例报告",
+      openLedgerLaneCta: "打开 LedgerLane (68/100)",
+      modeNoticeBeforeInput:
+        "公开托管预览：下方 3 个 1280×800 示例无需登录即可交互。实时任意网址抓取需在本地使用 Playwright + Gemini 运行（云端 Trigger.dev 需先验证银行卡）。",
       urlPlaceholder: "https://your-landing-page.com",
       primaryCta: "诊断我的落地页",
       viewportTag: "1280 × 800 首屏捕获 · 12 项确定性规则",
       pendingPipelineNotice:
-        "URL 已通过 SSRF 安全与格式校验。配置环境变量密钥后即可启用 Trigger.dev + Gemini Vision 实时网页截图诊断——现在可直接点击下方 3 个完整交互示例体验。",
+        "URL 已通过 SSRF 安全校验。公开版本无云端浏览器 Worker，可直接点击下方 3 个完整示例体验。",
       invalidUrlError: "请输入有效的公开 http(s) 网址（已拦截本地与内网 IP）。",
     },
     benefits: [
@@ -347,7 +357,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     ],
     samples: {
       heading: "体验示例诊断报告",
-      subheading: "点击页面截图上的图钉，查看扣分详情与首屏前后文案对比。",
+      subheading: "点击页面截图上的图钉，查看扣分详情与首屏前后文案对比（免登录）。",
       openAuditCta: "打开交互式报告",
       scoreLabel: "首屏得分",
       topIssueLabel: "主要扣分项",
@@ -376,9 +386,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       whyConvertsTitle: "为什么改写后更清晰",
       missingFactFallback: "需要团队补充真实数据或上下文事实，系统不编造数字。",
       noOriginalText: "首屏未显示",
-      proBannerTitle: "后续里程碑 (PR #4–#6)",
-      proBannerBody:
-        "接入 Firebase 认证与持久化、Trigger.dev + Playwright + Gemini Vision 实时任务，以及 Stripe 测试模式移动端（390×844）诊断。",
+      unknownIssueFallback: '本报告中未找到问题“{id}” — 已切换显示最关键问题。',
     },
     categories: {
       value: "价值主张",
@@ -399,17 +407,20 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     brand: {
       name: "FunnelLens",
       tagline: "Auditor CRO de primera pantalla 1280×800",
-      proBadge: "Stripe Test Mode · Listo",
     },
     hero: {
       h1: "Mira dónde tu landing page hace adivinar al visitante.",
       subheadline:
-        "Pega tu URL y obtén una auditoría de primera pantalla con pines sobre los puntos exactos donde tu oferta, prueba o siguiente paso puede ser más claro.",
+        "Inspecciona una auditoría de primera pantalla con pines sobre los puntos exactos donde tu oferta o siguiente paso puede ser más claro.",
+      exploreSamplesCta: "Explora una auditoría de ejemplo",
+      openLedgerLaneCta: "Abrir LedgerLane (68/100)",
+      modeNoticeBeforeInput:
+        "Vista previa pública: los 3 ejemplos interactivos funcionan sin registro. La captura en vivo de cualquier URL funciona localmente con Playwright + Gemini Vision.",
       urlPlaceholder: "https://your-landing-page.com",
       primaryCta: "Auditar mi landing page",
       viewportTag: "Captura inicial 1280 × 800 · 12 reglas deterministas",
       pendingPipelineNotice:
-        "La URL superó la validación SSRF y de formato. La captura en vivo con Trigger.dev + Gemini Vision se activa al conectar las claves de entorno; mientras tanto explora las 3 auditorías interactivas de abajo.",
+        "La URL superó la validación SSRF. En la versión pública abre cualquiera de las 3 auditorías interactivas de abajo.",
       invalidUrlError: "Introduce una URL http(s) pública válida (las IP locales o privadas están bloqueadas).",
     },
     benefits: [
@@ -428,7 +439,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     ],
     samples: {
       heading: "Explora una auditoría de ejemplo",
-      subheading: "Inspecciona pines sobre el DOM, penalizaciones y reescrituras Antes/Después.",
+      subheading: "Inspecciona pines sobre el DOM, penalizaciones y reescrituras Antes/Después sin registro.",
       openAuditCta: "Abrir auditoría interactiva",
       scoreLabel: "Puntuación inicial",
       topIssueLabel: "Mayor penalización",
@@ -457,9 +468,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       whyConvertsTitle: "Por qué es más claro",
       missingFactFallback: "Requiere datos o contexto verificados del equipo antes de redactar copy.",
       noOriginalText: "No visible en primera pantalla",
-      proBannerTitle: "Siguientes hitos (PR #4–#6)",
-      proBannerBody:
-        "Firebase Auth y Firestore para historial guardado, worker Trigger.dev + Gemini Vision y modo Pro móvil (390×844) con Stripe Test Mode.",
+      unknownIssueFallback:
+        'No se encontró el hallazgo "{id}" en esta auditoría; mostrando el principal.',
     },
     categories: {
       value: "Valor",

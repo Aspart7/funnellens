@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
 import {
   AlertCircle,
+  ArrowDown,
   ArrowRight,
   Crosshair,
   Info,
@@ -92,7 +93,7 @@ export function LandingClient({ initialLocale, samples }: LandingClientProps) {
     <div className="flex min-h-screen flex-col bg-[#f8fafc] text-zinc-950">
       <Navbar locale={locale} onSelectLocale={handleLocaleChange} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-16 px-5 py-12 sm:py-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-14 px-5 py-10 sm:py-14">
         {/* Hero */}
         <section className="mx-auto max-w-3xl space-y-6 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 font-mono text-xs font-medium text-indigo-700">
@@ -107,6 +108,34 @@ export function LandingClient({ initialLocale, samples }: LandingClientProps) {
             {t.hero.subheadline}
           </p>
 
+          {/* Primary CTA: Explore a sample audit (verified public zero-signup experience) */}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#samples"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              <span>{t.hero.exploreSamplesCta}</span>
+              <ArrowDown className="h-4 w-4" />
+            </a>
+
+            <Link
+              href={`/audit/ledgerlane?lang=${locale}&issue=friction.fields`}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-800 shadow-sm transition hover:border-indigo-300 hover:bg-zinc-50"
+            >
+              <span>{t.hero.openLedgerLaneCta}</span>
+              <ArrowRight className="h-4 w-4 text-indigo-600" />
+            </Link>
+          </div>
+
+          {/* Transparent Mode Notice BEFORE URL Input */}
+          <div className="mx-auto max-w-2xl rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-xs leading-relaxed text-zinc-600">
+            <div className="flex items-start gap-2.5">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+              <span>{t.hero.modeNoticeBeforeInput}</span>
+            </div>
+          </div>
+
+          {/* Secondary URL Validation & Local E2E Form */}
           <form
             onSubmit={handleSubmit}
             className="mx-auto flex max-w-2xl flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm sm:flex-row"
@@ -122,7 +151,7 @@ export function LandingClient({ initialLocale, samples }: LandingClientProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -193,7 +222,7 @@ export function LandingClient({ initialLocale, samples }: LandingClientProps) {
         </section>
 
         {/* Sample Audits */}
-        <section className="space-y-6">
+        <section id="samples" className="space-y-6">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
               {t.samples.heading}
