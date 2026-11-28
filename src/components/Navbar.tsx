@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Globe, ScanEye } from "lucide-react";
+import { AuthCheckoutControls } from "@/components/AuthCheckoutControls";
 import {
   DICTIONARIES,
   SUPPORTED_LOCALES,
@@ -36,10 +37,8 @@ export function Navbar({ locale, onSelectLocale }: NavbarProps) {
           </div>
         </Link>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-[11px] font-medium text-indigo-700 md:inline-block">
-            {t.brand.proBadge}
-          </span>
+        <div className="flex items-center gap-2.5">
+          <AuthCheckoutControls locale={locale} />
 
           <div
             className="flex items-center gap-0.5 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5"
